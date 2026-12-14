@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "zacs_echo_coffer:echo_coffer"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "zacs_echo_coffer:blocks/echo_coffer"
+}

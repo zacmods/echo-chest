@@ -1,0 +1,70 @@
+package com.zacmods.echocoffer;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * The Echo Coffer. Right-click to open it. While it's working (glowing) it can't be opened.
+ * Broken, it drops itself and spills whatever is inside, like a chest.
+ */
+public class EchoCofferBlock extends BaseEntityBlock {
+	/** On while the box is copying something. */
+	public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+	public EchoCofferBlock(Properties properties) {
+		super(properties);
+		registerDefaultState(defaultBlockState().setValue(LIT, false));
+	}
+
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(LIT);
+	}
+
+	@Override
+	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+		return new EchoCofferBlockEntity(pos, state);
+	}
+
+	@Override
+	public RenderShape getRenderShape(BlockState state) {
+		return RenderShape.MODEL;
+	}
+
+	@Override
+	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
+				&& level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
+			if (box.isWorking()) {
+				serverPlayer.sendOverlayMessage(Component.translatable("message.zacs_echo_coffer.busy"));
+			} else {
+				serverPlayer.openMenu(box);
+			}
+		}
+
+		return InteractionResult.SUCCESS;
+	}
+
+	/** The copying animation runs on scheduled block ticks, a step every few ticks. */
+	@Override
+	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+		if (level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
+			box.workTick(level, pos, state);
+		}
+	}
+}

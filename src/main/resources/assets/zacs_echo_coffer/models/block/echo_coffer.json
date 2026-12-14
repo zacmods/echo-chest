@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "particle": "zacs_echo_coffer:block/echo_coffer_side",
+    "top": "zacs_echo_coffer:block/echo_coffer_top",
+    "bottom": "zacs_echo_coffer:block/echo_coffer_bottom",
+    "side": "zacs_echo_coffer:block/echo_coffer_side"
+  }
+}

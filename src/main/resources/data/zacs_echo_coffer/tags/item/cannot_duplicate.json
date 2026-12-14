@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:echo_shard",
+    "zacs_echo_coffer:echo_coffer"
+  ]
+}

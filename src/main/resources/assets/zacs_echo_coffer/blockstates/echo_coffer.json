@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "zacs_echo_coffer:block/echo_coffer" },
+    "lit=true": { "model": "zacs_echo_coffer:block/echo_coffer_lit" }
+  }
+}
