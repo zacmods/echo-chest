@@ -9,4 +9,4 @@ pluginManagement {
 	}
 }
 
-rootProject.name = 'echo-chest'
+rootProject.name = 'echo-coffer'
