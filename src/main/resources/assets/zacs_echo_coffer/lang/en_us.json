@@ -1,6 +1,7 @@
 {
   "block.zacs_echo_coffer.echo_coffer": "Echo Coffer",
-  "gui.zacs_echo_coffer.hint": "Two echo shards + any item, then close",
+  "gui.zacs_echo_coffer.hint": "2 shards + an item, then close",
+  "gui.zacs_echo_coffer.hint_short": "Close to copy",
   "message.zacs_echo_coffer.needs_shards": "The coffer needs an echo shard in both shard slots.",
   "message.zacs_echo_coffer.refused": "The coffer won't copy that.",
   "message.zacs_echo_coffer.busy": "The coffer is working…",

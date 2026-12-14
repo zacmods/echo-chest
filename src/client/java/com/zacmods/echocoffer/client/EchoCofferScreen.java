@@ -33,6 +33,12 @@ public class EchoCofferScreen extends AbstractContainerScreen<EchoCofferMenu> {
 		super.extractRenderState(graphics);
 
 		Component hint = Component.translatable("gui.zacs_echo_coffer.hint");
+
+		// Translations can be longer; fall back to a short hint rather than spill past the edges.
+		if (font.width(hint) > imageWidth - 12) {
+			hint = Component.translatable("gui.zacs_echo_coffer.hint_short");
+		}
+
 		graphics.text(font, hint, leftPos + (imageWidth - font.width(hint)) / 2, topPos + 60, 0xFF4A6B70, false);
 	}
 
