@@ -8,7 +8,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
@@ -90,10 +90,10 @@ public class EchoCofferMod implements ModInitializer {
 
 			if (BuiltInLootTables.ANCIENT_CITY.equals(key)) {
 				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(registries.getOrThrow(ANCIENT_CITY_EXTRA))));
-			} else if (key.equals(EntityTypes.WARDEN.getDefaultLootTable().orElse(null))) {
+						.add(NestedLootTable.lootTableReference(ANCIENT_CITY_EXTRA)));
+			} else if (key.equals(EntityType.WARDEN.getDefaultLootTable().orElse(null))) {
 				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(registries.getOrThrow(WARDEN_EXTRA))));
+						.add(NestedLootTable.lootTableReference(WARDEN_EXTRA)));
 			}
 		});
 
