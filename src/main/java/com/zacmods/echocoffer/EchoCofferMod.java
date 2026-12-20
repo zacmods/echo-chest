@@ -90,10 +90,10 @@ public class EchoCofferMod implements ModInitializer {
 
 			if (BuiltInLootTables.ANCIENT_CITY.equals(key)) {
 				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(registries.getOrThrow(ANCIENT_CITY_EXTRA))));
+						.add(NestedLootTable.lootTableReference(ANCIENT_CITY_EXTRA)));
 			} else if (key.equals(EntityTypes.WARDEN.getDefaultLootTable().orElse(null))) {
 				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(registries.getOrThrow(WARDEN_EXTRA))));
+						.add(NestedLootTable.lootTableReference(WARDEN_EXTRA)));
 			}
 		});
 

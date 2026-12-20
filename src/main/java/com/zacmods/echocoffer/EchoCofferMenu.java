@@ -102,7 +102,7 @@ public class EchoCofferMenu extends AbstractContainerMenu {
 	/** One echo shard. */
 	public static final class ShardSlot extends Slot {
 		ShardSlot(Container container, int slot, int x, int y) {
-			super(container, slot, x, y, Slot.Section.CONTAINER);
+			super(container, slot, x, y);
 		}
 
 		@Override
@@ -119,7 +119,7 @@ public class EchoCofferMenu extends AbstractContainerMenu {
 	/** Anything the coffer is willing to copy. */
 	public static final class TargetSlot extends Slot {
 		TargetSlot(Container container, int slot, int x, int y) {
-			super(container, slot, x, y, Slot.Section.CONTAINER);
+			super(container, slot, x, y);
 		}
 
 		@Override
