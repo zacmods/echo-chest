@@ -62,6 +62,9 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
+          # NeoForge's loader ships upstream SDL instead of Mojang's build, and on 26.4 (which won't use a
+          # software-only Vulkan device) its GLX path finds no matching visual on Xvfb. EGL works there.
+          SDL_VIDEO_FORCE_EGL: '1'
         run: |
           chmod +x gradlew
           ./gradlew classes --console=plain -q
