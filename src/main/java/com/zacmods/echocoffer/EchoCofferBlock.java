@@ -1,5 +1,7 @@
 package com.zacmods.echocoffer;
 
+import com.mojang.serialization.MapCodec;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -25,10 +27,16 @@ import net.minecraft.world.phys.BlockHitResult;
 public class EchoCofferBlock extends BaseEntityBlock {
 	/** On while the box is copying something. */
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
+	public static final MapCodec<EchoCofferBlock> CODEC = simpleCodec(EchoCofferBlock::new);
 
 	public EchoCofferBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(defaultBlockState().setValue(LIT, false));
+	}
+
+	@Override
+	protected MapCodec<? extends BaseEntityBlock> codec() {
+		return CODEC;
 	}
 
 	@Override
