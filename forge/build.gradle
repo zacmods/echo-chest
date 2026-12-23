@@ -23,11 +23,14 @@ if (forgeVersion == null) {
 // Each Minecraft line ships as one jar that works on every hotfix of that line.
 //   until26_2 / since26_3: blocks lost their codec() in 26.3.
 //   until26_3 / since26_4: 26.4 reworked GUI rendering, slots and screen registration.
+// Forge only loads a mod's assets and data if it has a pack.mcmeta. One file covers both, and since
+// 1.21.9 resource and data pack numbers differ, so the range spans from the resource pack format to
+// the data pack format of that line (wiki: Pack format).
 def lines = [
-	'26.1': [mcRange: '[26.1,26.2)', forgeRange: '[62,)', src: ['until26_2', 'until26_3']],
-	'26.2': [mcRange: '[26.2,26.3)', forgeRange: '[65,)', src: ['until26_2', 'until26_3']],
-	'26.3': [mcRange: '[26.3,26.4)', forgeRange: '[66,)', src: ['since26_3', 'until26_3']],
-	'26.4': [mcRange: '[26.4,26.5)', forgeRange: '[67,)', src: ['since26_3', 'since26_4']],
+	'26.1': [mcRange: '[26.1,26.2)', forgeRange: '[62,)', src: ['until26_2', 'until26_3'], packMin: 84, packMax: 101],
+	'26.2': [mcRange: '[26.2,26.3)', forgeRange: '[65,)', src: ['until26_2', 'until26_3'], packMin: 88, packMax: 107],
+	'26.3': [mcRange: '[26.3,26.4)', forgeRange: '[66,)', src: ['since26_3', 'until26_3'], packMin: 97, packMax: 121],
+	'26.4': [mcRange: '[26.4,26.5)', forgeRange: '[67,)', src: ['since26_3', 'since26_4'], packMin: 104, packMax: 129],
 ]
 def lineName = mc.tokenize('.').take(2).join('.')
 def line = lines[lineName]
@@ -85,10 +88,12 @@ processResources {
 		version    : project.version.toString(),
 		mc_range   : line.mcRange,
 		forge_range: line.forgeRange,
+		pack_min   : line.packMin,
+		pack_max   : line.packMax,
 	]
 	inputs.properties(props)
 
-	filesMatching('META-INF/mods.toml') {
+	filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
 		expand(props)
 	}
 }
