@@ -1,0 +1,105 @@
+// Forge build of the Echo Coffer. A separate Gradle build from the Fabric one in the folder above;
+// run it with the same wrapper:
+//
+//   ./gradlew -p forge build                 (Minecraft 26.4, the default in gradle.properties)
+//   ./gradlew -p forge build -Pmc=26.1.2     (any version listed in gradle.properties)
+//
+// Assets and data are shared with the Fabric build (../src/main/resources). Most Java code lives in
+// src/main/java; the few classes Minecraft changed between 26.1 and 26.4 live in version folders.
+
+plugins {
+	id 'java'
+	id 'idea'
+	id 'eclipse'
+	id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+def mc = providers.gradleProperty('mc').get()
+def forgeVersion = providers.gradleProperty("forge_${mc}").getOrNull()
+if (forgeVersion == null) {
+	throw new GradleException("No Forge version listed for Minecraft ${mc}. Add forge_${mc}=... to forge/gradle.properties.")
+}
+
+// Each Minecraft line ships as one jar that works on every hotfix of that line.
+//   until26_2 / since26_3: blocks lost their codec() in 26.3.
+//   until26_3 / since26_4: 26.4 reworked GUI rendering, slots and screen registration.
+// Forge only loads a mod's assets and data if it has a pack.mcmeta. One file covers both, and since
+// 1.21.9 resource and data pack numbers differ, so the range spans from the resource pack format to
+// the data pack format of that line (wiki: Pack format).
+def lines = [
+	'26.1': [mcRange: '[26.1,26.2)', forgeRange: '[62,)', src: ['until26_2', 'until26_3'], packMin: 84, packMax: 101],
+	'26.2': [mcRange: '[26.2,26.3)', forgeRange: '[65,)', src: ['until26_2', 'until26_3'], packMin: 88, packMax: 107],
+	'26.3': [mcRange: '[26.3,26.4)', forgeRange: '[66,)', src: ['since26_3', 'until26_3'], packMin: 97, packMax: 121],
+	'26.4': [mcRange: '[26.4,26.5)', forgeRange: '[67,)', src: ['since26_3', 'since26_4'], packMin: 104, packMax: 129],
+]
+def lineName = mc.tokenize('.').take(2).join('.')
+def line = lines[lineName]
+if (line == null) {
+	throw new GradleException("Minecraft ${mc} isn't a supported line (supported: ${lines.keySet().join(', ')}).")
+}
+
+version = "${providers.gradleProperty('mod_version').get()}+${lineName}"
+group = 'com.zacmods'
+base.archivesName = 'echo-coffer-forge'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets.main.java.srcDirs(line.src.collect { "src/${it}/java" })
+
+sourceSets.main.resources {
+	srcDir '../src/main/resources'
+	exclude 'fabric.mod.json'
+	// Fabric adds these to vanilla loot through data; on Forge the same pools are added in code.
+	exclude 'data/zacs_echo_coffer/loot_table/inject/**'
+}
+
+minecraft {
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+		}
+
+		register('client')
+
+		register('server') {
+			args '--nogui'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${mc}-${forgeVersion}")
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+}
+
+processResources {
+	def props = [
+		version    : project.version.toString(),
+		mc_range   : line.mcRange,
+		forge_range: line.forgeRange,
+		pack_min   : line.packMin,
+		pack_max   : line.packMax,
+	]
+	inputs.properties(props)
+
+	filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+		expand(props)
+	}
+}
+
+jar {
+	from('../LICENSE') {
+		rename { "${it}_echo-coffer" }
+	}
+}
