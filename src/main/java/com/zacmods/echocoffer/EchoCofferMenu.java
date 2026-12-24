@@ -1,7 +1,5 @@
 package com.zacmods.echocoffer;
 
-import javax.annotation.Nullable;
-
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -25,7 +23,7 @@ public class EchoCofferMenu extends AbstractContainerMenu {
 	private static final int PLAYER_END = PLAYER_START + 36;
 
 	private final Container container;
-	@Nullable
+	/** The box itself on the server; null on the client. */
 	private final EchoCofferBlockEntity box;
 
 	/** Client side. */
@@ -38,7 +36,7 @@ public class EchoCofferMenu extends AbstractContainerMenu {
 		this(containerId, inventory, box, box);
 	}
 
-	private EchoCofferMenu(int containerId, Inventory inventory, Container container, @Nullable EchoCofferBlockEntity box) {
+	private EchoCofferMenu(int containerId, Inventory inventory, Container container, EchoCofferBlockEntity box) {
 		super(EchoCofferMod.MENU, containerId);
 		this.container = container;
 		this.box = box;
