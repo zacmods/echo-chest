@@ -59,7 +59,7 @@ public class EchoCofferBlock extends BaseEntityBlock {
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
 				&& level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
 			if (box.isWorking()) {
-				serverPlayer.sendOverlayMessage(Component.translatable("message.zacs_echo_coffer.busy"));
+				serverPlayer.displayClientMessage(Component.translatable("message.zacs_echo_coffer.busy"), true);
 			} else {
 				serverPlayer.openMenu(box);
 			}

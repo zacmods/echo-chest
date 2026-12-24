@@ -80,12 +80,12 @@ public class EchoCofferBlockEntity extends BlockEntity implements WorldlyContain
 		}
 
 		if (!Duplication.canDuplicate(target)) {
-			closer.sendOverlayMessage(Component.translatable("message.zacs_echo_coffer.refused"));
+			closer.displayClientMessage(Component.translatable("message.zacs_echo_coffer.refused"), true);
 			return;
 		}
 
 		if (!Duplication.isFuel(items.get(SHARD_SLOT_A)) || !Duplication.isFuel(items.get(SHARD_SLOT_B))) {
-			closer.sendOverlayMessage(Component.translatable("message.zacs_echo_coffer.needs_shards"));
+			closer.displayClientMessage(Component.translatable("message.zacs_echo_coffer.needs_shards"), true);
 			return;
 		}
 

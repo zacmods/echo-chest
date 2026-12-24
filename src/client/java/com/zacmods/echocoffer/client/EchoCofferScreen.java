@@ -1,15 +1,14 @@
 package com.zacmods.echocoffer.client;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.inventory.Slot;
-
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import com.zacmods.echocoffer.EchoCofferMenu;
 import com.zacmods.echocoffer.EchoCofferMod;
@@ -24,13 +23,21 @@ public class EchoCofferScreen extends AbstractContainerScreen<EchoCofferMenu> {
 	private static final ItemStack SHARD_ICON = new ItemStack(Items.ECHO_SHARD);
 
 	public EchoCofferScreen(EchoCofferMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title, 176, 166);
+		super(menu, inventory, title);
+		imageWidth = 176;
+		imageHeight = 166;
 		inventoryLabelY = imageHeight - 94;
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		super.render(graphics, mouseX, mouseY, partialTick);
+		renderTooltip(graphics, mouseX, mouseY);
+	}
+
+	@Override
+	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+		super.renderLabels(graphics, mouseX, mouseY);
 
 		Component hint = Component.translatable("gui.zacs_echo_coffer.hint");
 
@@ -39,12 +46,11 @@ public class EchoCofferScreen extends AbstractContainerScreen<EchoCofferMenu> {
 			hint = Component.translatable("gui.zacs_echo_coffer.hint_short");
 		}
 
-		graphics.text(font, hint, leftPos + (imageWidth - font.width(hint)) / 2, topPos + 60, 0xFF4A6B70, false);
+		graphics.drawString(font, hint, (imageWidth - font.width(hint)) / 2, 60, 0xFF4A6B70, false);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTick);
+	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
 		// Faded echo shard in each empty shard slot.
@@ -52,7 +58,9 @@ public class EchoCofferScreen extends AbstractContainerScreen<EchoCofferMenu> {
 			if (slot instanceof EchoCofferMenu.ShardSlot && !slot.hasItem()) {
 				int x = leftPos + slot.x;
 				int y = topPos + slot.y;
-				graphics.item(SHARD_ICON, x, y);
+				graphics.renderItem(SHARD_ICON, x, y);
+				// Items are drawn after flat shapes on the same layer, so the tint goes on the layer above.
+				graphics.nextStratum();
 				graphics.fill(x, y, x + 16, y + 16, GHOST_TINT);
 			}
 		}
