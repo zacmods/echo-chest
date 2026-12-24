@@ -5,9 +5,7 @@ import org.slf4j.LoggerFactory;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -21,12 +19,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
+import net.minecraft.world.level.storage.loot.entries.LootTableReference;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 
 /**
@@ -42,7 +39,7 @@ public class EchoCofferMod implements ModInitializer {
 	public static final Block BLOCK = Registry.register(
 			BuiltInRegistries.BLOCK,
 			id("echo_coffer"),
-			new EchoCofferBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
+			new EchoCofferBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_TILES)
 					.strength(6.0F, 1200.0F)
 					.lightLevel(state -> state.getValue(EchoCofferBlock.LIT) ? 12 : 3))
 	);
@@ -66,12 +63,12 @@ public class EchoCofferMod implements ModInitializer {
 	);
 
 	/** Extra pool added to Ancient City chests: a small chance of an Echo Coffer. */
-	private static final ResourceKey<LootTable> ANCIENT_CITY_EXTRA = ResourceKey.create(Registries.LOOT_TABLE, id("inject/ancient_city"));
+	private static final ResourceLocation ANCIENT_CITY_EXTRA = id("inject/ancient_city");
 	/** Extra pool added to the Warden: always one Echo Coffer. */
-	private static final ResourceKey<LootTable> WARDEN_EXTRA = ResourceKey.create(Registries.LOOT_TABLE, id("inject/warden"));
+	private static final ResourceLocation WARDEN_EXTRA = id("inject/warden");
 
 	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 
 	@Override
@@ -80,17 +77,17 @@ public class EchoCofferMod implements ModInitializer {
 
 		// The chances live in the mod's own loot tables (data/zacs_echo_coffer/loot_table/inject),
 		// so a data pack can change them without touching the code.
-		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
+		LootTableEvents.MODIFY.register((resourceManager, lootManager, key, tableBuilder, source) -> {
 			if (!source.isBuiltin()) {
 				return;
 			}
 
 			if (BuiltInLootTables.ANCIENT_CITY.equals(key)) {
 				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(ANCIENT_CITY_EXTRA)));
+						.add(LootTableReference.lootTableReference(ANCIENT_CITY_EXTRA)));
 			} else if (key.equals(EntityType.WARDEN.getDefaultLootTable())) {
 				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(WARDEN_EXTRA)));
+						.add(LootTableReference.lootTableReference(WARDEN_EXTRA)));
 			}
 		});
 

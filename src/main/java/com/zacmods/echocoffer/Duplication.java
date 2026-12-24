@@ -1,19 +1,13 @@
 package com.zacmods.echocoffer;
 
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.ItemContainerContents;
-
-import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 
 /**
  * What the duplicator will and won't copy.
@@ -49,35 +43,16 @@ public final class Duplication {
 
 	/** True if the item has other items inside it (shulker box, bundle, a chest picked up with its contents...). */
 	public static boolean holdsItems(ItemStack stack) {
-		ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
-
-		if (contents != null) {
-			NonNullList<ItemStack> inside = NonNullList.withSize(256, ItemStack.EMPTY);
-			contents.copyInto(inside);
-
-			for (ItemStack item : inside) {
-				if (!item.isEmpty()) {
-					return true;
-				}
-			}
-		}
-
-		// Bundles, plus backpacks and the like from other mods that use Fabric's item storage.
-		try {
-			Storage<ItemVariant> storage = ItemStorage.ITEM.find(stack, ContainerItemContext.withConstant(stack));
-
-			if (storage != null) {
-				for (StorageView<ItemVariant> view : storage.nonEmptyViews()) {
-					if (view.getAmount() > 0) {
-						return true;
-					}
-				}
-			}
-		} catch (RuntimeException e) {
-			// If another mod's storage misbehaves, be safe and refuse it.
+		// Shulker boxes, and chests or barrels picked up with their contents, keep them in BlockEntityTag.
+		if (hasItemList(BlockItem.getBlockEntityData(stack))) {
 			return true;
 		}
 
-		return false;
+		// Bundles keep theirs directly in the item's own tag, and so do many backpacks from other mods.
+		return hasItemList(stack.getTag());
+	}
+
+	private static boolean hasItemList(CompoundTag tag) {
+		return tag != null && tag.contains("Items", Tag.TAG_LIST) && !tag.getList("Items", Tag.TAG_COMPOUND).isEmpty();
 	}
 }

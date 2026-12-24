@@ -1,13 +1,12 @@
 package com.zacmods.echocoffer;
 
-import com.mojang.serialization.MapCodec;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -28,16 +27,10 @@ import net.minecraft.world.phys.BlockHitResult;
 public class EchoCofferBlock extends BaseEntityBlock {
 	/** On while the box is copying something. */
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
-	public static final MapCodec<EchoCofferBlock> CODEC = simpleCodec(EchoCofferBlock::new);
 
 	public EchoCofferBlock(Properties properties) {
 		super(properties);
 		registerDefaultState(defaultBlockState().setValue(LIT, false));
-	}
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return CODEC;
 	}
 
 	@Override
@@ -56,7 +49,7 @@ public class EchoCofferBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
 		if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
 				&& level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
 			if (box.isWorking()) {
@@ -71,7 +64,7 @@ public class EchoCofferBlock extends BaseEntityBlock {
 
 	/** Spills the contents when the box is broken (later versions of Minecraft do this by themselves). */
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
 			Containers.dropContents(level, pos, box);
 			level.updateNeighbourForOutputSignal(pos, this);
@@ -82,7 +75,7 @@ public class EchoCofferBlock extends BaseEntityBlock {
 
 	/** The copying animation runs on scheduled block ticks, a step every few ticks. */
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
 			box.workTick(level, pos, state);
 		}
