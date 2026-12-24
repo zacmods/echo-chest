@@ -1,6 +1,6 @@
 package com.zacmods.echocoffer;
 
-import org.jspecify.annotations.Nullable;
+import javax.annotation.Nullable;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -25,7 +25,8 @@ public class EchoCofferMenu extends AbstractContainerMenu {
 	private static final int PLAYER_END = PLAYER_START + 36;
 
 	private final Container container;
-	private final @Nullable EchoCofferBlockEntity box;
+	@Nullable
+	private final EchoCofferBlockEntity box;
 
 	/** Client side. */
 	public EchoCofferMenu(int containerId, Inventory inventory) {
@@ -45,7 +46,19 @@ public class EchoCofferMenu extends AbstractContainerMenu {
 		addSlot(new ShardSlot(container, EchoCofferBlockEntity.SHARD_SLOT_A, SHARD_A_X, SLOT_Y));
 		addSlot(new ShardSlot(container, EchoCofferBlockEntity.SHARD_SLOT_B, SHARD_B_X, SLOT_Y));
 		addSlot(new TargetSlot(container, EchoCofferBlockEntity.ITEM_SLOT, ITEM_X, SLOT_Y));
-		addStandardInventorySlots(inventory, 8, 84);
+		addPlayerInventory(inventory, 8, 84);
+	}
+
+	private void addPlayerInventory(Inventory inventory, int left, int top) {
+		for (int row = 0; row < 3; row++) {
+			for (int column = 0; column < 9; column++) {
+				addSlot(new Slot(inventory, column + row * 9 + 9, left + column * 18, top + row * 18));
+			}
+		}
+
+		for (int column = 0; column < 9; column++) {
+			addSlot(new Slot(inventory, column, left + column * 18, top + 58));
+		}
 	}
 
 	public boolean isFor(EchoCofferBlockEntity other) {

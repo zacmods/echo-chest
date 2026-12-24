@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
@@ -39,21 +39,18 @@ public class EchoCofferMod implements ModInitializer {
 	public static final String MOD_ID = "zacs_echo_coffer";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	public static final ResourceKey<Block> BLOCK_KEY = ResourceKey.create(Registries.BLOCK, id("echo_coffer"));
 	public static final Block BLOCK = Registry.register(
 			BuiltInRegistries.BLOCK,
-			BLOCK_KEY,
+			id("echo_coffer"),
 			new EchoCofferBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
 					.strength(6.0F, 1200.0F)
-					.lightLevel(state -> state.getValue(EchoCofferBlock.LIT) ? 12 : 3)
-					.setId(BLOCK_KEY))
+					.lightLevel(state -> state.getValue(EchoCofferBlock.LIT) ? 12 : 3))
 	);
 
-	public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id("echo_coffer"));
 	public static final Item ITEM = Registry.register(
 			BuiltInRegistries.ITEM,
-			ITEM_KEY,
-			new BlockItem(BLOCK, new Item.Properties().setId(ITEM_KEY).useBlockDescriptionPrefix().rarity(Rarity.EPIC))
+			id("echo_coffer"),
+			new BlockItem(BLOCK, new Item.Properties().rarity(Rarity.EPIC))
 	);
 
 	public static final BlockEntityType<EchoCofferBlockEntity> BLOCK_ENTITY = Registry.register(
@@ -73,8 +70,8 @@ public class EchoCofferMod implements ModInitializer {
 	/** Extra pool added to the Warden: always one Echo Coffer. */
 	private static final ResourceKey<LootTable> WARDEN_EXTRA = ResourceKey.create(Registries.LOOT_TABLE, id("inject/warden"));
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 
 	@Override
@@ -91,7 +88,7 @@ public class EchoCofferMod implements ModInitializer {
 			if (BuiltInLootTables.ANCIENT_CITY.equals(key)) {
 				tableBuilder.withPool(LootPool.lootPool()
 						.add(NestedLootTable.lootTableReference(ANCIENT_CITY_EXTRA)));
-			} else if (key.equals(EntityType.WARDEN.getDefaultLootTable().orElse(null))) {
+			} else if (key.equals(EntityType.WARDEN.getDefaultLootTable())) {
 				tableBuilder.withPool(LootPool.lootPool()
 						.add(NestedLootTable.lootTableReference(WARDEN_EXTRA)));
 			}

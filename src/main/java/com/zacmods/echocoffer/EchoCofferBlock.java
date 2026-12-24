@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -65,7 +66,18 @@ public class EchoCofferBlock extends BaseEntityBlock {
 			}
 		}
 
-		return InteractionResult.SUCCESS;
+		return InteractionResult.sidedSuccess(level.isClientSide());
+	}
+
+	/** Spills the contents when the box is broken (later versions of Minecraft do this by themselves). */
+	@Override
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
+			Containers.dropContents(level, pos, box);
+			level.updateNeighbourForOutputSignal(pos, this);
+		}
+
+		super.onRemove(state, level, pos, newState, movedByPiston);
 	}
 
 	/** The copying animation runs on scheduled block ticks, a step every few ticks. */
