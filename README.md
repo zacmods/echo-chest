@@ -7,6 +7,6 @@ A rare sculk box from the deep dark that makes an exact copy of an item.
 - **What it won't copy:** echo shards, the box itself, and anything with items inside it (filled shulker boxes, bundles, chests picked up with their contents). Empty shulker boxes and bundles are fine. Data packs can block more items with the `zacs_echo_coffer:cannot_duplicate` item tag.
 - The box keeps working forever. Each copy costs two echo shards.
 
-Minecraft 1.20.5–1.20.6, Fabric, requires Fabric API.
+Minecraft 1.20.6, NeoForge.
 
 By ZacMods. MIT License.

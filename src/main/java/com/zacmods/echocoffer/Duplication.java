@@ -10,6 +10,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+
 /**
  * What the duplicator will and won't copy.
  *
@@ -35,7 +38,7 @@ public final class Duplication {
 	}
 
 	public static boolean canDuplicate(ItemStack stack) {
-		if (stack.isEmpty() || isFuel(stack) || stack.is(EchoCofferMod.ITEM) || stack.is(CANNOT_DUPLICATE)) {
+		if (stack.isEmpty() || isFuel(stack) || stack.is(EchoCofferMod.ITEM.get()) || stack.is(CANNOT_DUPLICATE)) {
 			return false;
 		}
 
@@ -59,6 +62,26 @@ public final class Duplication {
 
 		BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
 
-		return bundle != null && !bundle.isEmpty();
+		if (bundle != null && !bundle.isEmpty()) {
+			return true;
+		}
+
+		// Backpacks and the like from other mods that expose NeoForge's item handler.
+		try {
+			IItemHandler handler = stack.getCapability(Capabilities.ItemHandler.ITEM, null);
+
+			if (handler != null) {
+				for (int slot = 0; slot < handler.getSlots(); slot++) {
+					if (!handler.getStackInSlot(slot).isEmpty()) {
+						return true;
+					}
+				}
+			}
+		} catch (RuntimeException e) {
+			// If another mod's item handler misbehaves, be safe and refuse it.
+			return true;
+		}
+
+		return false;
 	}
 }
