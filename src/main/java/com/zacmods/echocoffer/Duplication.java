@@ -7,16 +7,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.items.IItemHandler;
-
-import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
 
 /**
  * What the duplicator will and won't copy.
@@ -65,19 +60,9 @@ public final class Duplication {
 			}
 		}
 
-		// Bundles, plus backpacks and the like from other mods that use Fabric's item storage.
-		try {
-			Storage<ItemVariant> storage = ItemStorage.ITEM.find(stack, ContainerItemContext.withConstant(stack));
+		BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
 
-			if (storage != null) {
-				for (StorageView<ItemVariant> view : storage.nonEmptyViews()) {
-					if (view.getAmount() > 0) {
-						return true;
-					}
-				}
-			}
-		} catch (RuntimeException e) {
-			// If another mod's storage misbehaves, be safe and refuse it.
+		if (bundle != null && !bundle.isEmpty()) {
 			return true;
 		}
 
