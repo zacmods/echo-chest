@@ -37,7 +37,7 @@ public class EchoCofferMenu extends AbstractContainerMenu {
 	}
 
 	private EchoCofferMenu(int containerId, Inventory inventory, Container container, EchoCofferBlockEntity box) {
-		super(EchoCofferMod.MENU, containerId);
+		super(EchoCofferMod.MENU.get(), containerId);
 		this.container = container;
 		this.box = box;
 

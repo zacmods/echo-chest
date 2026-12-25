@@ -1,59 +1,62 @@
 plugins {
-	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'java'
+	id 'idea'
+	id 'eclipse'
+	id 'net.minecraftforge.gradle' version '[7.0.17,8)'
 }
 
-base {
-	archivesName = project.name
-}
+version = mod_version
+group = 'com.zacmods'
+base.archivesName = 'echo-coffer-forge'
 
-repositories {
-	// Loom adds the repositories for Minecraft, Fabric Loader and Fabric API automatically.
-}
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
-loom {
-	splitEnvironmentSourceSets()
+minecraft {
+	mappings channel: 'official', version: minecraft_version
 
-	mods {
-		"zacs_echo_coffer" {
-			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+		}
+
+		register('client')
+
+		register('server') {
+			args '--nogui'
 		}
 	}
 }
 
-dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
 }
 
-processResources {
-	def version = project.version
-	inputs.property "version", version
-
-	filesMatching("fabric.mod.json") {
-		expand "version": version
-	}
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 21
-	it.options.encoding = "UTF-8"
+	options.encoding = 'UTF-8'
 }
 
-java {
-	withSourcesJar()
+processResources {
+	def props = [
+		version    : project.version.toString(),
+		mc_range   : minecraft_version_range,
+		forge_range: forge_version_range,
+	]
+	inputs.properties(props)
 
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	filesMatching('META-INF/mods.toml') {
+		expand(props)
+	}
 }
 
 jar {
-	def projectName = project.name
-	inputs.property "projectName", projectName
-
-	from("LICENSE") {
-		rename { "${it}_$projectName" }
+	from('LICENSE') {
+		rename { "${it}_echo-coffer" }
 	}
 }
