@@ -9,6 +9,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+
 /**
  * What the duplicator will and won't copy.
  *
@@ -34,7 +37,7 @@ public final class Duplication {
 	}
 
 	public static boolean canDuplicate(ItemStack stack) {
-		if (stack.isEmpty() || isFuel(stack) || stack.is(EchoCofferMod.ITEM) || stack.is(CANNOT_DUPLICATE)) {
+		if (stack.isEmpty() || isFuel(stack) || stack.is(EchoCofferMod.ITEM.get()) || stack.is(CANNOT_DUPLICATE)) {
 			return false;
 		}
 
@@ -49,7 +52,27 @@ public final class Duplication {
 		}
 
 		// Bundles keep theirs directly in the item's own tag, and so do many backpacks from other mods.
-		return hasItemList(stack.getTag());
+		if (hasItemList(stack.getTag())) {
+			return true;
+		}
+
+		// Backpacks and the like from other mods that expose NeoForge's item handler.
+		try {
+			IItemHandler handler = stack.getCapability(Capabilities.ItemHandler.ITEM, null);
+
+			if (handler != null) {
+				for (int slot = 0; slot < handler.getSlots(); slot++) {
+					if (!handler.getStackInSlot(slot).isEmpty()) {
+						return true;
+					}
+				}
+			}
+		} catch (RuntimeException e) {
+			// If another mod's item handler misbehaves, be safe and refuse it.
+			return true;
+		}
+
+		return false;
 	}
 
 	private static boolean hasItemList(CompoundTag tag) {
