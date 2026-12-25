@@ -80,7 +80,7 @@ public final class EchoCofferMod {
 		BLOCK_ENTITIES.register(modBus);
 		MENUS.register(modBus);
 
-		BuildCreativeModeTabContentsEvent.BUS.addListener(EchoCofferMod::addToCreativeTab);
+		BuildCreativeModeTabContentsEvent.getBus(modBus).addListener(EchoCofferMod::addToCreativeTab);
 		LootTableLoadEvent.BUS.addListener(EchoCofferMod::addToLootTables);
 
 		if (FMLEnvironment.dist == Dist.CLIENT) {
