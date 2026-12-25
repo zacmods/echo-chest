@@ -105,12 +105,10 @@ public final class EchoCofferMod {
 
 		if (BuiltInLootTables.ANCIENT_CITY.equals(name)) {
 			event.getTable().addPool(LootPool.lootPool()
-					.name(MOD_ID + ":ancient_city")
 					.add(LootTableReference.lootTableReference(ANCIENT_CITY_EXTRA))
 					.build());
 		} else if (EntityType.WARDEN.getDefaultLootTable().equals(name)) {
 			event.getTable().addPool(LootPool.lootPool()
-					.name(MOD_ID + ":warden")
 					.add(LootTableReference.lootTableReference(WARDEN_EXTRA))
 					.build());
 		}
