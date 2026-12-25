@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mc: '1.21.4', args: '' }
+          - { mc: '1.21.5', args: '' }
     env:
       VERSION_ARGS: ${{ matrix.args }}
     steps:
@@ -62,7 +62,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mc: '1.21.4', args: '' }
+          - { mc: '1.21.5', args: '' }
     env:
       VERSION_ARGS: ${{ matrix.args }}
     steps:

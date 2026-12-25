@@ -180,7 +180,7 @@ public class EchoCofferBlockEntity extends BlockEntity implements WorldlyContain
 		super.loadAdditional(tag, registries);
 		items.clear();
 		ContainerHelper.loadAllItems(tag, items, registries);
-		step = Math.max(0, Math.min(STEPS, tag.getInt("step")));
+		step = Math.max(0, Math.min(STEPS, tag.getIntOr("step", 0)));
 	}
 
 	// ---------------------------------------------------------------- screen
