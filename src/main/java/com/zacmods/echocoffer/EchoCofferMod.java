@@ -1,10 +1,11 @@
 package com.zacmods.echocoffer;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.Set;
 
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import org.slf4j.Logger;
+
+import com.mojang.logging.LogUtils;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -24,10 +25,15 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.LootTableLoadEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * The Echo Coffer. Put two echo shards and an item in, close it, and after a short
@@ -35,68 +41,73 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
  *
  * <p>Found rarely in Ancient City chests, and every Warden drops one.
  */
-public class EchoCofferMod implements ModInitializer {
+@Mod(EchoCofferMod.MOD_ID)
+public final class EchoCofferMod {
 	public static final String MOD_ID = "zacs_echo_coffer";
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+	public static final Logger LOGGER = LogUtils.getLogger();
 
-	public static final ResourceKey<Block> BLOCK_KEY = ResourceKey.create(Registries.BLOCK, id("echo_coffer"));
-	public static final Block BLOCK = Registry.register(
-			BuiltInRegistries.BLOCK,
-			BLOCK_KEY,
-			new EchoCofferBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
+	private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
+	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+	private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
+	private static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, MOD_ID);
+
+	public static final DeferredBlock<EchoCofferBlock> BLOCK = BLOCKS.register("echo_coffer", name -> new EchoCofferBlock(
+			BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
 					.strength(6.0F, 1200.0F)
 					.lightLevel(state -> state.getValue(EchoCofferBlock.LIT) ? 12 : 3)
-					.setId(BLOCK_KEY))
-	);
+					.setId(ResourceKey.create(Registries.BLOCK, name))));
 
-	public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id("echo_coffer"));
-	public static final Item ITEM = Registry.register(
-			BuiltInRegistries.ITEM,
-			ITEM_KEY,
-			new BlockItem(BLOCK, new Item.Properties().setId(ITEM_KEY).useBlockDescriptionPrefix().rarity(Rarity.EPIC))
-	);
+	public static final DeferredItem<BlockItem> ITEM = ITEMS.register("echo_coffer", name -> new BlockItem(BLOCK.get(),
+			new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)).useBlockDescriptionPrefix().rarity(Rarity.EPIC)));
 
-	public static final BlockEntityType<EchoCofferBlockEntity> BLOCK_ENTITY = Registry.register(
-			BuiltInRegistries.BLOCK_ENTITY_TYPE,
-			id("echo_coffer"),
-			FabricBlockEntityTypeBuilder.create(EchoCofferBlockEntity::new, BLOCK).build()
-	);
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EchoCofferBlockEntity>> BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("echo_coffer",
+			() -> new BlockEntityType<>(EchoCofferBlockEntity::new, Set.<Block>of(BLOCK.get())));
 
-	public static final MenuType<EchoCofferMenu> MENU = Registry.register(
-			BuiltInRegistries.MENU,
-			id("echo_coffer"),
-			new MenuType<>(EchoCofferMenu::new, FeatureFlags.VANILLA_SET)
-	);
+	public static final DeferredHolder<MenuType<?>, MenuType<EchoCofferMenu>> MENU = MENU_TYPES.register("echo_coffer",
+			() -> new MenuType<>(EchoCofferMenu::new, FeatureFlags.VANILLA_SET));
 
 	/** Extra pool added to Ancient City chests: a small chance of an Echo Coffer. */
 	private static final ResourceKey<LootTable> ANCIENT_CITY_EXTRA = ResourceKey.create(Registries.LOOT_TABLE, id("inject/ancient_city"));
 	/** Extra pool added to the Warden: always one Echo Coffer. */
 	private static final ResourceKey<LootTable> WARDEN_EXTRA = ResourceKey.create(Registries.LOOT_TABLE, id("inject/warden"));
 
+	public EchoCofferMod(IEventBus modBus) {
+		BLOCKS.register(modBus);
+		ITEMS.register(modBus);
+		BLOCK_ENTITY_TYPES.register(modBus);
+		MENU_TYPES.register(modBus);
+
+		modBus.addListener(EchoCofferMod::addToCreativeTab);
+		NeoForge.EVENT_BUS.addListener(EchoCofferMod::addToLootTables);
+
+		LOGGER.info("Echo Coffer loaded");
+	}
+
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
-	@Override
-	public void onInitialize() {
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(ITEM));
+	private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
+		if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+			event.accept(ITEM);
+		}
+	}
 
-		// The chances live in the mod's own loot tables (data/zacs_echo_coffer/loot_table/inject),
-		// so a data pack can change them without touching the code.
-		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
-			if (!source.isBuiltin()) {
-				return;
-			}
+	/**
+	 * The chances live in the mod's own loot tables (data/zacs_echo_coffer/loot_table/inject),
+	 * so a data pack can change them without touching the code.
+	 */
+	private static void addToLootTables(LootTableLoadEvent event) {
+		ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, event.getName());
 
-			if (BuiltInLootTables.ANCIENT_CITY.equals(key)) {
-				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(ANCIENT_CITY_EXTRA)));
-			} else if (key.equals(EntityType.WARDEN.getDefaultLootTable().orElse(null))) {
-				tableBuilder.withPool(LootPool.lootPool()
-						.add(NestedLootTable.lootTableReference(WARDEN_EXTRA)));
-			}
-		});
-
-		LOGGER.info("Echo Coffer loaded");
+		if (BuiltInLootTables.ANCIENT_CITY.equals(key)) {
+			event.getTable().addPool(LootPool.lootPool()
+					.add(NestedLootTable.lootTableReference(ANCIENT_CITY_EXTRA))
+					.build());
+		} else if (key.equals(EntityType.WARDEN.getDefaultLootTable().orElse(null))) {
+			event.getTable().addPool(LootPool.lootPool()
+					.add(NestedLootTable.lootTableReference(WARDEN_EXTRA))
+					.build());
+		}
 	}
 }

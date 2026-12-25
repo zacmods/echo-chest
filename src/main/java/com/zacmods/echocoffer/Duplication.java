@@ -7,13 +7,13 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 
-import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
-import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /**
  * What the duplicator will and won't copy.
@@ -40,7 +40,7 @@ public final class Duplication {
 	}
 
 	public static boolean canDuplicate(ItemStack stack) {
-		if (stack.isEmpty() || isFuel(stack) || stack.is(EchoCofferMod.ITEM) || stack.is(CANNOT_DUPLICATE)) {
+		if (stack.isEmpty() || isFuel(stack) || stack.is(EchoCofferMod.ITEM.get()) || stack.is(CANNOT_DUPLICATE)) {
 			return false;
 		}
 
@@ -62,19 +62,25 @@ public final class Duplication {
 			}
 		}
 
-		// Bundles, plus backpacks and the like from other mods that use Fabric's item storage.
-		try {
-			Storage<ItemVariant> storage = ItemStorage.ITEM.find(stack, ContainerItemContext.withConstant(stack));
+		BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
 
-			if (storage != null) {
-				for (StorageView<ItemVariant> view : storage.nonEmptyViews()) {
-					if (view.getAmount() > 0) {
+		if (bundle != null && !bundle.isEmpty()) {
+			return true;
+		}
+
+		// Backpacks and the like from other mods that expose NeoForge's item handler.
+		try {
+			ResourceHandler<ItemResource> handler = stack.getCapability(Capabilities.Item.ITEM, ItemAccess.forStack(stack));
+
+			if (handler != null) {
+				for (int i = 0; i < handler.size(); i++) {
+					if (!handler.getResource(i).isEmpty() && handler.getAmountAsLong(i) > 0) {
 						return true;
 					}
 				}
 			}
 		} catch (RuntimeException e) {
-			// If another mod's storage misbehaves, be safe and refuse it.
+			// If another mod's item handler misbehaves, be safe and refuse it.
 			return true;
 		}
 
