@@ -71,7 +71,7 @@ public class EchoCofferBlock extends BaseEntityBlock {
 
 	/** Spills the contents when the box is broken (later versions of Minecraft do this by themselves). */
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
 			Containers.dropContents(level, pos, box);
 			level.updateNeighbourForOutputSignal(pos, this);
@@ -82,7 +82,7 @@ public class EchoCofferBlock extends BaseEntityBlock {
 
 	/** The copying animation runs on scheduled block ticks, a step every few ticks. */
 	@Override
-	protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+	public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
 		if (level.getBlockEntity(pos) instanceof EchoCofferBlockEntity box) {
 			box.workTick(level, pos, state);
 		}

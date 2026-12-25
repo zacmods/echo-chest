@@ -26,7 +26,7 @@ import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 
 /**
@@ -71,16 +71,16 @@ public class EchoCofferMod implements ModInitializer {
 	private static final ResourceKey<LootTable> WARDEN_EXTRA = ResourceKey.create(Registries.LOOT_TABLE, id("inject/warden"));
 
 	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		return new ResourceLocation(MOD_ID, path);
 	}
 
 	@Override
 	public void onInitialize() {
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(ITEM));
 
-		// The chances live in the mod's own loot tables (data/zacs_echo_coffer/loot_table/inject),
+		// The chances live in the mod's own loot tables (data/zacs_echo_coffer/loot_tables/inject),
 		// so a data pack can change them without touching the code.
-		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
+		LootTableEvents.MODIFY.register((key, tableBuilder, source) -> {
 			if (!source.isBuiltin()) {
 				return;
 			}
