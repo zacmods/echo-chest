@@ -2,7 +2,7 @@ package com.zacmods.echocoffer.client;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -51,7 +51,7 @@ public class EchoCofferScreen extends AbstractContainerScreen<EchoCofferMenu> {
 
 	@Override
 	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-		graphics.blit(RenderType::guiTextured, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
 		// Faded echo shard in each empty shard slot.
 		for (Slot slot : menu.slots) {
@@ -59,11 +59,9 @@ public class EchoCofferScreen extends AbstractContainerScreen<EchoCofferMenu> {
 				int x = leftPos + slot.x;
 				int y = topPos + slot.y;
 				graphics.renderItem(SHARD_ICON, x, y);
-				// Items are drawn at depth 150, so lift the tint above the item.
-				graphics.pose().pushPose();
-				graphics.pose().translate(0.0F, 0.0F, 200.0F);
+				// Items are drawn after flat shapes on the same layer, so the tint goes on the layer above.
+				graphics.nextStratum();
 				graphics.fill(x, y, x + 16, y + 16, GHOST_TINT);
-				graphics.pose().popPose();
 			}
 		}
 	}

@@ -2,10 +2,8 @@ package com.zacmods.echocoffer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +20,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Three slots: two that take one echo shard each, and the item to copy.
@@ -169,18 +169,18 @@ public class EchoCofferBlockEntity extends BlockEntity implements WorldlyContain
 	// ---------------------------------------------------------------- saving
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		ContainerHelper.saveAllItems(tag, items, registries);
-		tag.putInt("step", step);
+	protected void saveAdditional(ValueOutput output) {
+		super.saveAdditional(output);
+		ContainerHelper.saveAllItems(output, items);
+		output.putInt("step", step);
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
+	protected void loadAdditional(ValueInput input) {
+		super.loadAdditional(input);
 		items.clear();
-		ContainerHelper.loadAllItems(tag, items, registries);
-		step = Math.max(0, Math.min(STEPS, tag.getIntOr("step", 0)));
+		ContainerHelper.loadAllItems(input, items);
+		step = Math.max(0, Math.min(STEPS, input.getIntOr("step", 0)));
 	}
 
 	// ---------------------------------------------------------------- screen
