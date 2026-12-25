@@ -39,7 +39,7 @@ public class EchoCofferMod implements ModInitializer {
 	public static final Block BLOCK = Registry.register(
 			BuiltInRegistries.BLOCK,
 			id("echo_coffer"),
-			new EchoCofferBlock(BlockBehaviour.Properties.copy(Blocks.DEEPSLATE_TILES)
+			new EchoCofferBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
 					.strength(6.0F, 1200.0F)
 					.lightLevel(state -> state.getValue(EchoCofferBlock.LIT) ? 12 : 3))
 	);
