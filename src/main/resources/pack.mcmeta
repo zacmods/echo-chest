@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Echo Coffer resources",
+    "pack_format": 57,
+    "supported_formats": [
+      42,
+      57
+    ]
+  }
+}
