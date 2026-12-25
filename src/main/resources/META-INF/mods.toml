@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="${forge_range}"
+license="MIT"
+
+[[mods]]
+modId="zacs_echo_coffer"
+version="${version}"
+displayName="Echo Coffer"
+displayURL="https://github.com/zacmods/echo-coffer"
+logoFile="assets/zacs_echo_coffer/icon.png"
+authors="ZacMods"
+description='''A rare sculk box from the deep dark. Feed it two echo shards and any item, close the lid, and get back the item plus an exact copy. Every Warden drops one; Ancient City chests rarely hold one.'''
+
+[[dependencies.zacs_echo_coffer]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.zacs_echo_coffer]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${mc_range}"
+    ordering="NONE"
+    side="BOTH"
