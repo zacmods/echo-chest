@@ -50,7 +50,7 @@ public class EchoCofferBlockEntity extends BlockEntity implements WorldlyContain
 	private int step;
 
 	public EchoCofferBlockEntity(BlockPos pos, BlockState state) {
-		super(EchoCofferMod.BLOCK_ENTITY, pos, state);
+		super(EchoCofferMod.BLOCK_ENTITY.get(), pos, state);
 	}
 
 	public boolean isWorking() {
