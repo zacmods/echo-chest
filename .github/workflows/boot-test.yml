@@ -22,8 +22,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mc: '1.21', args: '-Pminecraft_version=1.21 -Pfabric_api_version=0.102.0+1.21' }
-          - { mc: '1.21.1', args: '' }
+          - { mc: '1.21.2', args: '-Pminecraft_version=1.21.2 -Pfabric_api_version=0.106.1+1.21.2' }
+          - { mc: '1.21.3', args: '' }
     env:
       VERSION_ARGS: ${{ matrix.args }}
     steps:
@@ -63,8 +63,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { mc: '1.21', args: '-Pminecraft_version=1.21 -Pfabric_api_version=0.102.0+1.21' }
-          - { mc: '1.21.1', args: '' }
+          - { mc: '1.21.2', args: '-Pminecraft_version=1.21.2 -Pfabric_api_version=0.106.1+1.21.2' }
+          - { mc: '1.21.3', args: '' }
     env:
       VERSION_ARGS: ${{ matrix.args }}
     steps:

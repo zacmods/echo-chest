@@ -66,7 +66,7 @@ public class EchoCofferBlock extends BaseEntityBlock {
 			}
 		}
 
-		return InteractionResult.sidedSuccess(level.isClientSide());
+		return InteractionResult.SUCCESS;
 	}
 
 	/** Spills the contents when the box is broken (later versions of Minecraft do this by themselves). */

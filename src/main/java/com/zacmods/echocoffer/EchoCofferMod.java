@@ -39,18 +39,21 @@ public class EchoCofferMod implements ModInitializer {
 	public static final String MOD_ID = "zacs_echo_coffer";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	public static final ResourceKey<Block> BLOCK_KEY = ResourceKey.create(Registries.BLOCK, id("echo_coffer"));
 	public static final Block BLOCK = Registry.register(
 			BuiltInRegistries.BLOCK,
-			id("echo_coffer"),
+			BLOCK_KEY,
 			new EchoCofferBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
 					.strength(6.0F, 1200.0F)
-					.lightLevel(state -> state.getValue(EchoCofferBlock.LIT) ? 12 : 3))
+					.lightLevel(state -> state.getValue(EchoCofferBlock.LIT) ? 12 : 3)
+					.setId(BLOCK_KEY))
 	);
 
+	public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id("echo_coffer"));
 	public static final Item ITEM = Registry.register(
 			BuiltInRegistries.ITEM,
-			id("echo_coffer"),
-			new BlockItem(BLOCK, new Item.Properties().rarity(Rarity.EPIC))
+			ITEM_KEY,
+			new BlockItem(BLOCK, new Item.Properties().setId(ITEM_KEY).useBlockDescriptionPrefix().rarity(Rarity.EPIC))
 	);
 
 	public static final BlockEntityType<EchoCofferBlockEntity> BLOCK_ENTITY = Registry.register(
@@ -88,7 +91,7 @@ public class EchoCofferMod implements ModInitializer {
 			if (BuiltInLootTables.ANCIENT_CITY.equals(key)) {
 				tableBuilder.withPool(LootPool.lootPool()
 						.add(NestedLootTable.lootTableReference(ANCIENT_CITY_EXTRA)));
-			} else if (key.equals(EntityType.WARDEN.getDefaultLootTable())) {
+			} else if (key.equals(EntityType.WARDEN.getDefaultLootTable().orElse(null))) {
 				tableBuilder.withPool(LootPool.lootPool()
 						.add(NestedLootTable.lootTableReference(WARDEN_EXTRA)));
 			}
